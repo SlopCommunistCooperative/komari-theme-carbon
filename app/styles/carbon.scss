@@ -525,6 +525,10 @@ body {
   min-height: 12rem;
 }
 
+.home-stat-grid--no-price > :nth-child(3) {
+  grid-row: span 2;
+}
+
 /* ── World map (react-simple-maps + Carbon tokens) ── */
 
 .node-map.cds--tile,
@@ -1105,6 +1109,15 @@ body {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: repeat(3, minmax(0, 1fr));
     grid-auto-flow: column;
+  }
+
+  .home-stat-grid--no-price {
+    grid-auto-flow: row;
+  }
+
+  .home-stat-grid--no-price > :nth-child(3) {
+    grid-row: auto;
+    grid-column: 1 / -1;
   }
 }
 

@@ -48,6 +48,19 @@
         }
       },
       {
+        "key": "showPrice",
+        "name": {
+          "zh-CN": "显示价格",
+          "en": "Show price"
+        },
+        "type": "switch",
+        "default": true,
+        "help": {
+          "zh-CN": "在首页总览、节点列表和节点详情中显示价格与费用信息",
+          "en": "Show price and billing information across the overview, node list, and node detail page"
+        }
+      },
+      {
         "key": "visitorInfoCardEnabled",
         "name": {
           "zh-CN": "显示访客信息卡片",

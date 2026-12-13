@@ -129,6 +129,7 @@ export default function Home() {
   const recordEnabled =
     useNodesStore((s) => s.publicSettings?.record_enabled) !== false;
   const showUptime = useNodesStore((s) => s.showUptime);
+  const showPrice = useNodesStore((s) => s.showPrice);
   const viewMode = useNodesStore((s) => s.viewMode);
   const setViewMode = useNodesStore((s) => s.setViewMode);
   const [recentPingEnabled, setRecentPingEnabled] = useState(false);
@@ -260,10 +261,10 @@ export default function Home() {
 
   const onlineSet = useMemo(() => new Set(onlineIds), [onlineIds]);
 
-  const homeStats = useMemo(
-    () => computeHomeStats(groupNodes, realtime, onlineIds, realtimeReady),
-    [groupNodes, realtime, onlineIds, realtimeReady],
-  );
+  const homeStats = useMemo(() => {
+    const stats = computeHomeStats(groupNodes, realtime, onlineIds, realtimeReady);
+    return showPrice ? stats : stats.filter((stat) => stat.id !== "remaining");
+  }, [groupNodes, realtime, onlineIds, realtimeReady, showPrice]);
 
   useEffect(() => {
     if (group !== "all" && !groupTabs.some((tab) => tab.id === group)) {
@@ -301,7 +302,9 @@ export default function Home() {
     <div className="home">
       <header className="home-header">
         <div className="home-header__left">
-          <div className="home-stat-grid">
+          <div
+            className={`home-stat-grid${!showPrice ? " home-stat-grid--no-price" : ""}`}
+          >
             {homeStats.map((stat) => {
               const Icon = ICONS[stat.icon];
               return stat.id === "remaining" ? (
@@ -459,6 +462,7 @@ export default function Home() {
                   : undefined
               }
               showUptime={showUptime}
+              showPrice={showPrice}
             />
           ))}
         </div>
@@ -469,6 +473,7 @@ export default function Home() {
           realtimeReady={realtimeReady}
           realtime={realtime}
           pingSummaries={pingSummaries}
+          showPrice={showPrice}
         />
       )}
     </div>

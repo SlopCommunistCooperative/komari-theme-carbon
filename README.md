@@ -113,6 +113,7 @@ pnpm release
 | --- | --- | --- | --- |
 | `defaultView` | select | `grid` | 首页 `grid` / `table` |
 | `showUptime` | switch | `true` | 卡片是否显示 uptime |
+| `showPrice` | switch | `true` | 是否在面板上显示价格与费用信息 |
 | `defaultChartHours` | number | `4` | 详情页默认历史范围（小时） |
 | `density` | select | `comfortable` | `comfortable` / `compact` |
 | `dataUpdateInterval` | number | `3` | 实时轮询秒数（建议 1–60） |

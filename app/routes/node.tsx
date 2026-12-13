@@ -167,7 +167,13 @@ function DetailInfoPlaceholder() {
   );
 }
 
-function DetailRoutePlaceholder({ label }: { label: string }) {
+function DetailRoutePlaceholder({
+  label,
+  showPrice = true,
+}: {
+  label: string;
+  showPrice?: boolean;
+}) {
   return (
     <div className="detail-route-placeholder" role="status" aria-label={label}>
       <div
@@ -179,11 +185,13 @@ function DetailRoutePlaceholder({ label }: { label: string }) {
           <div className="detail-placeholder-metric placeholder-solid" key={index} />
         ))}
       </div>
-      <div className="detail-route-placeholder__finance">
-        {Array.from({ length: 4 }, (_, index) => (
-          <div className="detail-placeholder-metric placeholder-solid" key={index} />
-        ))}
-      </div>
+      {showPrice ? (
+        <div className="detail-route-placeholder__finance">
+          {Array.from({ length: 4 }, (_, index) => (
+            <div className="detail-placeholder-metric placeholder-solid" key={index} />
+          ))}
+        </div>
+      ) : null}
       <DetailInfoPlaceholder />
       <div className="detail-route-placeholder__charts">
         <LoadPlaceholder />
@@ -205,6 +213,7 @@ export default function NodeDetail() {
   const loading = useNodesStore((s) => s.loading);
   const recordEnabled =
     useNodesStore((s) => s.publicSettings?.record_enabled) !== false;
+  const showPrice = useNodesStore((s) => s.showPrice);
   const [financeBase] = useState<CurrencyCode>(() =>
     typeof window !== "undefined" ? getStoredFinanceCurrency() : "CNY",
   );
@@ -215,6 +224,7 @@ export default function NodeDetail() {
   const [chartsVisible, setChartsVisible] = useState(false);
 
   useEffect(() => {
+    if (!showPrice) return;
     let cancelled = false;
     const load = () => {
       void getDailyExchangeRates().then((rates) => {
@@ -233,7 +243,7 @@ export default function NodeDetail() {
       if (idleId != null) window.cancelIdleCallback(idleId);
       if (timeoutId != null) window.clearTimeout(timeoutId);
     };
-  }, []);
+  }, [showPrice]);
 
   useEffect(() => {
     const host = chartsHostRef.current;
@@ -259,7 +269,7 @@ export default function NodeDetail() {
   const metrics = realtimeReady ? realtime[uuid] : undefined;
 
   if (!node) {
-    if (loading) return <DetailRoutePlaceholder label={t("app.loading")} />;
+    if (loading) return <DetailRoutePlaceholder label={t("app.loading")} showPrice={showPrice} />;
     // Unified error handling: root ErrorBoundary renders the banner.
     throw new Error(t("detail.notFound"));
   }
@@ -603,25 +613,27 @@ export default function NodeDetail() {
         ))}
       </div>
 
-      <div className="detail-finance-grid">
-        {financeCards.map((card) => (
-          <Tile
-            key={card.key}
-            className="detail-metric-card detail-finance-card"
-          >
-            <div className="detail-metric-card__top row-between">
-              <span className="detail-metric-card__label">{card.label}</span>
-              <card.Icon size={16} className="detail-metric-card__icon" />
-            </div>
-            <div className="detail-metric-card__value-row">
-              <span className="detail-metric-card__value numeric">{card.value}</span>
-              {card.unit ? (
-                <span className="detail-metric-card__unit">{card.unit}</span>
-              ) : null}
-            </div>
-          </Tile>
-        ))}
-      </div>
+      {showPrice ? (
+        <div className="detail-finance-grid">
+          {financeCards.map((card) => (
+            <Tile
+              key={card.key}
+              className="detail-metric-card detail-finance-card"
+            >
+              <div className="detail-metric-card__top row-between">
+                <span className="detail-metric-card__label">{card.label}</span>
+                <card.Icon size={16} className="detail-metric-card__icon" />
+              </div>
+              <div className="detail-metric-card__value-row">
+                <span className="detail-metric-card__value numeric">{card.value}</span>
+                {card.unit ? (
+                  <span className="detail-metric-card__unit">{card.unit}</span>
+                ) : null}
+              </div>
+            </Tile>
+          ))}
+        </div>
+      ) : null}
 
       {!realtimeReady ? (
         <DetailInfoPlaceholder />

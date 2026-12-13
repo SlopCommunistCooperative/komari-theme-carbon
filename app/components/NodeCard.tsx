@@ -36,6 +36,7 @@ interface NodeCardProps {
   pingSummary?: NodePingHistorySummary;
   lastSeenAt?: string;
   showUptime?: boolean;
+  showPrice?: boolean;
 }
 
 /* ── Minimal helpers ── */
@@ -134,7 +135,12 @@ function PingStrip({
   );
 }
 
-function StatGroup({ node, metrics, showUptime }: Pick<NodeCardProps, "node" | "metrics" | "showUptime">) {
+function StatGroup({
+  node,
+  metrics,
+  showUptime,
+  showPrice,
+}: Pick<NodeCardProps, "node" | "metrics" | "showUptime" | "showPrice">) {
   const { t } = useTranslation();
   const cpu = metrics?.cpu.usage ?? null;
   const ramTotalBytes = node.mem_total || metrics?.ram.total || 0;
@@ -159,7 +165,10 @@ function StatGroup({ node, metrics, showUptime }: Pick<NodeCardProps, "node" | "
       ? percentOf(trafficUsed, node.traffic_limit)
       : null;
 
-  const price = formatPriceWithCycle(node.price, node.billing_cycle, node.currency);
+  const price =
+    showPrice !== false
+      ? formatPriceWithCycle(node.price, node.billing_cycle, node.currency)
+      : null;
 
   const ramUsed = metrics ? formatBytes(metrics.ram.used) : "—";
   const ramTotal = formatBytes(ramTotalBytes);
@@ -236,9 +245,11 @@ function StatGroup({ node, metrics, showUptime }: Pick<NodeCardProps, "node" | "
             </span>
           </Row>
         ) : null}
-        <Row label={t("detail.price")}>
-          <span className="numeric">{price}</span>
-        </Row>
+        {price != null ? (
+          <Row label={t("detail.price")}>
+            <span className="numeric">{price}</span>
+          </Row>
+        ) : null}
       </section>
 
     </>
@@ -354,6 +365,7 @@ export const NodeCard = memo(
     pingSummary,
     lastSeenAt,
     showUptime,
+    showPrice,
   }: NodeCardProps) {
     const { t, i18n } = useTranslation();
     const navigate = useNavigate();
@@ -415,7 +427,12 @@ export const NodeCard = memo(
             </div>
           </div>
 
-          <StatGroup node={node} metrics={metrics} showUptime={showUptime} />
+          <StatGroup
+            node={node}
+            metrics={metrics}
+            showUptime={showUptime}
+            showPrice={showPrice}
+          />
           <SectionPing
             metrics={metrics}
             pingSummary={pingSummary}
@@ -441,6 +458,7 @@ export const NodeCard = memo(
     prev.realtimeReady === next.realtimeReady &&
     prev.lastSeenAt === next.lastSeenAt &&
     prev.showUptime === next.showUptime &&
+    prev.showPrice === next.showPrice &&
     prev.node === next.node &&
     prev.metrics === next.metrics &&
     prev.pingSummary === next.pingSummary,

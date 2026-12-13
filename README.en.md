@@ -113,6 +113,7 @@ Produces `komari-theme-carbon-v<version>.zip` at the repo root. `scripts/package
 | --- | --- | --- | --- |
 | `defaultView` | select | `grid` | Home `grid` / `table` |
 | `showUptime` | switch | `true` | Show uptime on cards |
+| `showPrice` | switch | `true` | Show price and billing information on the panel |
 | `defaultChartHours` | number | `4` | Default history range on detail (hours) |
 | `density` | select | `comfortable` | `comfortable` / `compact` |
 | `dataUpdateInterval` | number | `3` | Realtime poll interval in seconds (1–60 recommended) |

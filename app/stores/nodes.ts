@@ -60,6 +60,7 @@ interface NodesState {
   group: string;
   viewMode: ViewMode;
   showUptime: boolean;
+  showPrice: boolean;
   visitorInfoCardEnabled: boolean;
   chartHours: number;
   density: DensityMode;
@@ -86,6 +87,7 @@ export const useNodesStore = create<NodesState>((set, get) => ({
   group: "all",
   viewMode: readViewMode("grid"),
   showUptime: true,
+  showPrice: true,
   visitorInfoCardEnabled: true,
   chartHours: 4,
   density: "comfortable",
@@ -148,6 +150,8 @@ export const useNodesStore = create<NodesState>((set, get) => ({
       const viewMode = readViewMode(defaultView);
        const showUptime =
          settings.showUptime !== false && settings.showUptime !== "false";
+       const showPrice =
+         settings.showPrice !== false && settings.showPrice !== "false";
        const visitorInfoCardEnabled =
          settings.visitorInfoCardEnabled !== false &&
          settings.visitorInfoCardEnabled !== "false";
@@ -180,6 +184,7 @@ export const useNodesStore = create<NodesState>((set, get) => ({
         realtimeReady: true,
          viewMode,
          showUptime,
+         showPrice,
          visitorInfoCardEnabled,
          chartHours,
         density,

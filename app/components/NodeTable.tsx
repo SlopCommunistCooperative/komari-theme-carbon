@@ -41,6 +41,7 @@ interface NodeTableProps {
   realtimeReady: boolean;
   realtime: Record<string, RealtimeMetrics>;
   pingSummaries: ReadonlyMap<string, NodePingHistorySummary>;
+  showPrice?: boolean;
 }
 
 function MiniBar({ pct }: { pct: number | null }) {
@@ -79,6 +80,7 @@ export function NodeTable({
   realtimeReady,
   realtime,
   pingSummaries,
+  showPrice = true,
 }: NodeTableProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -121,7 +123,9 @@ export function NodeTable({
         const tPct =
           m && n.traffic_limit > 0 ? percentOf(tUsed, n.traffic_limit) : null;
         const tags = parseTags(n.tags);
-        const price = formatPriceWithCycle(n.price, n.billing_cycle, n.currency);
+        const price = showPrice
+          ? formatPriceWithCycle(n.price, n.billing_cycle, n.currency)
+          : "";
 
         return {
           id: n.uuid,
@@ -163,7 +167,7 @@ export function NodeTable({
           })(),
         };
       }),
-    [nodes, onlineSet, realtime, realtimeReady, t, pingSummaries],
+    [nodes, onlineSet, realtime, realtimeReady, t, pingSummaries, showPrice],
   );
 
   const byId = useMemo(() => new Map(rows.map((r) => [r.id, r])), [rows]);
