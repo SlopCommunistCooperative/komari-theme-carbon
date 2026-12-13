@@ -1701,11 +1701,11 @@ body {
 }
 
 .card-spark__cell.ping-bar__cell--good {
-  background: color-mix(in srgb, $interactive 82%, $layer-01);
+  background: $support-success;
 }
 
 .card-spark__cell.ping-bar__cell--ok {
-  background: color-mix(in srgb, $interactive 58%, $support-warning);
+  background: color-mix(in srgb, $support-success 50%, $support-warning);
 }
 
 .card-spark__cell.ping-bar__cell--fair {
@@ -1713,7 +1713,7 @@ body {
 }
 
 .card-spark__cell.ping-bar__cell--slow {
-  background: color-mix(in srgb, $support-warning 72%, $support-error);
+  background: color-mix(in srgb, $support-warning 45%, $support-error);
 }
 
 .card-spark__cell.ping-bar__cell--bad {

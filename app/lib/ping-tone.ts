@@ -30,15 +30,15 @@ export function barToneClass(
   if (value == null) return "ping-bar__cell--empty";
   if (value < 0) return "ping-bar__cell--bad";
   if (metric === "latency") {
-    if (value <= 60) return "ping-bar__cell--good";
-    if (value <= 120) return "ping-bar__cell--ok";
-    if (value <= 180) return "ping-bar__cell--fair";
-    if (value <= 240) return "ping-bar__cell--slow";
+    if (value <= 80) return "ping-bar__cell--good";
+    if (value <= 160) return "ping-bar__cell--ok";
+    if (value <= 250) return "ping-bar__cell--fair";
+    if (value <= 350) return "ping-bar__cell--slow";
     return "ping-bar__cell--bad";
   }
   if (value <= 1) return "ping-bar__cell--good";
   if (value <= 3) return "ping-bar__cell--ok";
-  if (value <= 6) return "ping-bar__cell--fair";
-  if (value <= 9) return "ping-bar__cell--slow";
+  if (value <= 8) return "ping-bar__cell--fair";
+  if (value <= 15) return "ping-bar__cell--slow";
   return "ping-bar__cell--bad";
 }
