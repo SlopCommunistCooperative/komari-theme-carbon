@@ -1,10 +1,10 @@
 {
-  "name": "Komari Carbon",
-  "short": "komari-theme-carbon",
-  "description": "IBM Carbon + IBM Plex style Komari monitoring theme",
+  "name": "Komari Carbon SCC",
+  "short": "komari-theme-carbon-scc",
+  "description": "Customized IBM Carbon + IBM Plex Komari monitoring theme by SlopCommunistCooperative (based on Komari Carbon)",
   "version": "0.2.1",
-  "author": "gengyue2468",
-  "url": "https://github.com/gengyue2468/komari-theme-carbon",
+  "author": "SlopCommunistCooperative",
+  "url": "https://github.com/SlopCommunistCooperative/komari-theme-carbon",
   "preview": "preview.png",
   "configuration": {
     "type": "managed",

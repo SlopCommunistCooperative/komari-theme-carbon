@@ -1,17 +1,17 @@
 {
-  "name": "komari-theme-carbon",
+  "name": "komari-theme-carbon-scc",
   "private": true,
   "version": "0.2.1",
-  "description": "IBM Carbon + IBM Plex theme for Komari Monitor",
-  "author": "gengyue2468",
+  "description": "Customized IBM Carbon + IBM Plex theme for Komari Monitor by SlopCommunistCooperative",
+  "author": "SlopCommunistCooperative",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/gengyue2468/komari-theme-carbon.git"
+    "url": "https://github.com/SlopCommunistCooperative/komari-theme-carbon.git"
   },
-  "homepage": "https://github.com/gengyue2468/komari-theme-carbon",
+  "homepage": "https://github.com/SlopCommunistCooperative/komari-theme-carbon",
   "bugs": {
-    "url": "https://github.com/gengyue2468/komari-theme-carbon/issues"
+    "url": "https://github.com/SlopCommunistCooperative/komari-theme-carbon/issues"
   },
   "type": "module",
   "scripts": {

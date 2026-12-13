@@ -86,7 +86,7 @@ if (!/<\/head>/i.test(html) || !/<\/body>/i.test(html)) {
 }
 writeFileSync(indexPath, html);
 
-const zipName = `komari-theme-carbon-v${packageJson.version}.zip`;
+const zipName = `${themeJson.short}-v${packageJson.version}.zip`;
 const zipPath = join(root, zipName);
 if (existsSync(zipPath)) rmSync(zipPath);
 
