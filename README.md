@@ -112,6 +112,7 @@ pnpm release
 | Key | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
 | `defaultView` | select | `grid` | 首页 `grid` / `table` |
+| `defaultAppearance` | select | `system` | 默认外观 `system` / `light` / `dark` |
 | `showUptime` | switch | `true` | 卡片是否显示 uptime |
 | `showPrice` | switch | `true` | 是否在面板上显示价格与费用信息 |
 | `defaultChartHours` | number | `4` | 详情页默认历史范围（小时） |

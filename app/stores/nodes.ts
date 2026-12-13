@@ -2,7 +2,9 @@ import { create } from "zustand";
 import { dataSource } from "~/api/datasource";
 import { getRpc, rpcPing, RpcError } from "~/api/rpc";
 import { asNumber } from "~/lib/format";
+import { useAppearanceStore } from "~/stores/appearance";
 import type {
+  Appearance,
   NodeInfo,
   PublicSettings,
   RealtimeMetrics,
@@ -36,6 +38,14 @@ function resolveDefaultView(settings: Record<string, unknown>): ViewMode {
 function resolveDensity(settings: Record<string, unknown>): DensityMode {
   const v = String(settings.density ?? "comfortable").toLowerCase();
   return v === "compact" ? "compact" : "comfortable";
+}
+
+function resolveDefaultAppearance(
+  settings: Record<string, unknown>,
+): Appearance {
+  const v = String(settings.defaultAppearance ?? "system").toLowerCase();
+  if (v === "light" || v === "dark" || v === "system") return v;
+  return "system";
 }
 
 function nodesFingerprint(nodes: NodeInfo[]): string {
@@ -145,6 +155,9 @@ export const useNodesStore = create<NodesState>((set, get) => ({
 
       const pollIntervalMs =
         asNumber(settings.dataUpdateInterval, 3, 1, 60) * 1000;
+
+      const defaultAppearance = resolveDefaultAppearance(settings);
+      useAppearanceStore.getState().applyDefaultAppearance(defaultAppearance);
 
       const defaultView = resolveDefaultView(settings);
       const viewMode = readViewMode(defaultView);

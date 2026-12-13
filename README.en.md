@@ -112,6 +112,7 @@ Produces `komari-theme-carbon-v<version>.zip` at the repo root. `scripts/package
 | Key | Type | Default | Description |
 | --- | --- | --- | --- |
 | `defaultView` | select | `grid` | Home `grid` / `table` |
+| `defaultAppearance` | select | `system` | Default appearance `system` / `light` / `dark` |
 | `showUptime` | switch | `true` | Show uptime on cards |
 | `showPrice` | switch | `true` | Show price and billing information on the panel |
 | `defaultChartHours` | number | `4` | Default history range on detail (hours) |

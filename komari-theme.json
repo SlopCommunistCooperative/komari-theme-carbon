@@ -2,7 +2,7 @@
   "name": "Komari Carbon SCC",
   "short": "komari-theme-carbon-scc",
   "description": "Customized IBM Carbon + IBM Plex Komari monitoring theme by SlopCommunistCooperative (based on Komari Carbon)",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "author": "SlopCommunistCooperative",
   "url": "https://github.com/SlopCommunistCooperative/komari-theme-carbon",
   "preview": "preview.png",
@@ -32,6 +32,20 @@
         "help": {
           "zh-CN": "节点列表默认展示方式",
           "en": "Default node list presentation"
+        }
+      },
+      {
+        "key": "defaultAppearance",
+        "name": {
+          "zh-CN": "默认外观",
+          "en": "Default appearance"
+        },
+        "type": "select",
+        "options": "system,light,dark",
+        "default": "system",
+        "help": {
+          "zh-CN": "首次访问时的默认浅色/暗色模式（用户手动切换后优先使用本地设置）",
+          "en": "Default light/dark mode for first-time visitors (overridden once the visitor switches manually)"
         }
       },
       {

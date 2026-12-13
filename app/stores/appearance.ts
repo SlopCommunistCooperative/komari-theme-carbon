@@ -3,15 +3,19 @@ import type { Appearance } from "~/types/komari";
 
 const STORAGE_KEY = "appearance";
 
-function readStored(): Appearance {
-  if (typeof window === "undefined") return "system";
+function readStoredRaw(): Appearance | null {
+  if (typeof window === "undefined") return null;
   try {
     const v = localStorage.getItem(STORAGE_KEY);
     if (v === "light" || v === "dark" || v === "system") return v;
   } catch {
     // ignore
   }
-  return "system";
+  return null;
+}
+
+function readStored(fallback: Appearance = "system"): Appearance {
+  return readStoredRaw() ?? fallback;
 }
 
 function resolveTheme(appearance: Appearance): "g10" | "g100" {
@@ -39,6 +43,7 @@ interface AppearanceState {
   appearance: Appearance;
   carbonTheme: "g10" | "g100";
   setAppearance: (a: Appearance) => void;
+  applyDefaultAppearance: (fallback: Appearance) => void;
   syncSystem: () => void;
 }
 
@@ -57,6 +62,12 @@ export const useAppearanceStore = create<AppearanceState>((set, get) => ({
     }
     const carbonTheme = resolveTheme(appearance);
     set({ appearance, carbonTheme });
+    applyThemeToDocument(carbonTheme);
+  },
+  applyDefaultAppearance: (fallback) => {
+    if (readStoredRaw() !== null) return;
+    const carbonTheme = resolveTheme(fallback);
+    set({ appearance: fallback, carbonTheme });
     applyThemeToDocument(carbonTheme);
   },
   syncSystem: () => {

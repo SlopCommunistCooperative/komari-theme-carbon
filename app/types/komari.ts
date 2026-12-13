@@ -15,6 +15,7 @@ export interface PublicSettings {
 export interface ThemeSettings {
   defaultView?: ViewMode;
   defaultViewMode?: string;
+  defaultAppearance?: Appearance;
   showUptime?: boolean;
   showPrice?: boolean;
   visitorInfoCardEnabled?: boolean;
