@@ -12,6 +12,7 @@ export default {
     clearSearch: "清除搜索",
     close: "关闭",
     allGroups: "全部分组",
+    allTags: "全部标签",
     grid: "卡片",
     table: "表格",
     poweredBy: "Powered by Komari Monitor.",

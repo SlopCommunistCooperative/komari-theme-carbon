@@ -12,6 +12,7 @@ export default {
     clearSearch: "Clear search",
     close: "Close",
     allGroups: "All groups",
+    allTags: "All tags",
     grid: "Grid",
     table: "Table",
     poweredBy: "Powered by Komari Monitor.",

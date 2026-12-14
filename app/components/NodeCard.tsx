@@ -17,7 +17,6 @@ import {
   formatRate,
   formatTrafficUsage,
   formatUptimeWithFormat,
-  parseTags,
   percentOf,
   trafficUsedBytes,
 } from "~/lib/format";
@@ -374,7 +373,6 @@ export const NodeCard = memo(
       () => getArchIcon(node.arch, node.cpu_name),
       [node.arch, node.cpu_name],
     );
-    const tags = useMemo(() => parseTags(node.tags), [node.tags]);
 
     return (
       <Tile
@@ -440,15 +438,6 @@ export const NodeCard = memo(
             onOpenMore={() => navigate(`/node/${node.uuid}#ping-chart`)}
           />
 
-          {tags.length > 0 && (
-            <div className="node-card__tags">
-              {tags.map((tag) => (
-                <Tag key={tag} type="gray" size="sm">
-                  {tag}
-                </Tag>
-              ))}
-            </div>
-          )}
         </div>
       </Tile>
     );
