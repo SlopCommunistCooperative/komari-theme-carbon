@@ -1,7 +1,7 @@
 {
   "name": "komari-theme-carbon-scc",
   "private": true,
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "Customized IBM Carbon + IBM Plex theme for Komari Monitor by SlopCommunistCooperative",
   "author": "SlopCommunistCooperative",
   "license": "MIT",

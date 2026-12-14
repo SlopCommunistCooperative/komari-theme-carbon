@@ -197,6 +197,7 @@ function baseChartOptions(
     curve: "curveNatural",
     height: "200px",
     theme,
+    timeScale: { addSpaceOnEdges: 0 },
     toolbar: { enabled: false },
     legend: { enabled: false },
     grid: { x: { enabled: false }, y: { enabled: true } },
