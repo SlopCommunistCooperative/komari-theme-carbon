@@ -3077,14 +3077,6 @@ html:not([data-carbon-theme="g100"]) .ping-task-card.is-active:hover {
 
 .traffic-chart-visual {
   min-width: 0;
-
-  .cds--cc--area path.area {
-    fill-opacity: 0.12;
-  }
-
-  svg.cds--cc--lines:last-of-type path.line {
-    stroke-dasharray: 5 4;
-  }
 }
 
 .traffic-chart-dialog {

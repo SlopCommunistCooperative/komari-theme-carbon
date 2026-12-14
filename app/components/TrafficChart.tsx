@@ -1,19 +1,23 @@
 import { Modal, Tab, TabList, Tabs, Tile } from "@carbon/react";
-import { ComboChart } from "@carbon/charts-react";
+import { LineChart } from "@carbon/charts-react";
 import "@carbon/charts/styles.css";
 import {
   Alignments,
-  ChartTypes,
   ScaleTypes,
-  type ComboChartOptions,
+  type LineChartOptions,
 } from "@carbon/charts";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { dataSource } from "~/api/datasource";
 import { LatencyPlaceholder } from "~/components/ChartPlaceholder";
-import { buildChartLocale, formatChartTime } from "~/lib/chart-i18n";
-import { formatBytes, formatRate } from "~/lib/format";
+import {
+  buildChartLocale,
+  formatChartTime,
+  makeTooltipValueFormatter,
+} from "~/lib/chart-i18n";
+import { formatBytes } from "~/lib/format";
+import { COLOR_DOWN, COLOR_UP } from "~/lib/ping-tone";
 import { queryKeys } from "~/lib/query-client";
 import { useAppearanceStore } from "~/stores/appearance";
 import { useNodesStore } from "~/stores/nodes";
@@ -27,8 +31,6 @@ interface TrafficChartProps {
 
 interface TrafficSample {
   date: Date;
-  upRate: number;
-  downRate: number;
   cumUp: number;
   cumDown: number;
 }
@@ -39,11 +41,10 @@ interface TrafficChartModel {
   totalDown: number;
 }
 
-interface ComboDatum {
+interface ChartPoint {
   group: string;
   date: Date;
-  rate?: number;
-  total?: number;
+  value: number;
 }
 
 const RANGES: Array<{ key: RangeKey; hours: number }> = [
@@ -52,11 +53,6 @@ const RANGES: Array<{ key: RangeKey; hours: number }> = [
   { key: "12h", hours: 12 },
   { key: "1d", hours: 24 },
 ];
-
-const COLOR_UPLOAD_RATE = "#24a148";
-const COLOR_DOWNLOAD_RATE = "var(--cds-interactive)";
-const COLOR_CUM_UPLOAD = "#42be65";
-const COLOR_CUM_DOWNLOAD = "#4589ff";
 
 function downsample<T>(items: T[], maxPoints: number): T[] {
   if (items.length <= maxPoints) return items;
@@ -81,8 +77,6 @@ function buildTrafficModel(records: LoadRecord[], hours: number): TrafficChartMo
     return { samples: [], totalUp: 0, totalDown: 0 };
   }
 
-  // Prefer monotonic byte counters when the backend populates them in history records;
-  // otherwise fall back to trapezoidal integration of net_out / net_in rates.
   let counterCount = 0;
   let hasCounterDelta = false;
   for (let i = 0; i < sorted.length; i += 1) {
@@ -143,8 +137,6 @@ function buildTrafficModel(records: LoadRecord[], hours: number): TrafficChartMo
 
     rawSamples.push({
       date: new Date(ts),
-      upRate,
-      downRate,
       cumUp,
       cumDown,
     });
@@ -234,29 +226,24 @@ export function TrafficChart({ uuid }: TrafficChartProps) {
     [trafficQuery.data, hours],
   );
 
-  const uploadRateLabel = t("metrics.uploadRate");
-  const downloadRateLabel = t("metrics.downloadRate");
   const cumUploadLabel = t("metrics.cumulativeUpload");
   const cumDownloadLabel = t("metrics.cumulativeDownload");
 
-  const chartData = useMemo<ComboDatum[]>(() => {
-    const out: ComboDatum[] = [];
+  const bytesFormatter = useMemo(
+    () => makeTooltipValueFormatter(language, (v) => formatBytes(v)),
+    [language],
+  );
+
+  const chartData = useMemo<ChartPoint[]>(() => {
+    const out: ChartPoint[] = [];
     for (const s of model.samples) {
-      out.push({ group: uploadRateLabel, date: s.date, rate: s.upRate });
-      out.push({ group: downloadRateLabel, date: s.date, rate: s.downRate });
-      out.push({ group: cumUploadLabel, date: s.date, total: s.cumUp });
-      out.push({ group: cumDownloadLabel, date: s.date, total: s.cumDown });
+      out.push({ group: cumUploadLabel, date: s.date, value: s.cumUp });
+      out.push({ group: cumDownloadLabel, date: s.date, value: s.cumDown });
     }
     return out;
-  }, [
-    model.samples,
-    uploadRateLabel,
-    downloadRateLabel,
-    cumUploadLabel,
-    cumDownloadLabel,
-  ]);
+  }, [model.samples, cumUploadLabel, cumDownloadLabel]);
 
-  const options = useMemo<ComboChartOptions>(
+  const options = useMemo<LineChartOptions>(
     () => ({
       title: "",
       axes: {
@@ -270,42 +257,15 @@ export function TrafficChart({ uuid }: TrafficChartProps) {
           title: t("chart.time"),
         },
         left: {
-          mapsTo: "rate",
-          scaleType: ScaleTypes.LINEAR,
-          includeZero: true,
-          title: t("metrics.rate"),
-          correspondingDatasets: [uploadRateLabel, downloadRateLabel],
-          ticks: {
-            formatter: (tick: number | Date) => formatRate(Number(tick)),
-          },
-        },
-        right: {
-          mapsTo: "total",
+          mapsTo: "value",
           scaleType: ScaleTypes.LINEAR,
           includeZero: true,
           title: t("metrics.traffic"),
-          correspondingDatasets: [cumUploadLabel, cumDownloadLabel],
           ticks: {
             formatter: (tick: number | Date) => formatBytes(Number(tick)),
           },
         },
       },
-      comboChartTypes: [
-        {
-          type: ChartTypes.AREA,
-          correspondingDatasets: [uploadRateLabel, downloadRateLabel],
-          options: {
-            points: { enabled: false, radius: 0 },
-          },
-        },
-        {
-          type: ChartTypes.LINE,
-          correspondingDatasets: [cumUploadLabel, cumDownloadLabel],
-          options: {
-            points: { enabled: false, radius: 0 },
-          },
-        },
-      ],
       curve: "curveNatural",
       height: "320px",
       theme,
@@ -320,29 +280,13 @@ export function TrafficChart({ uuid }: TrafficChartProps) {
       points: { enabled: false, radius: 0 },
       color: {
         scale: {
-          [uploadRateLabel]: COLOR_UPLOAD_RATE,
-          [downloadRateLabel]: COLOR_DOWNLOAD_RATE,
-          [cumUploadLabel]: COLOR_CUM_UPLOAD,
-          [cumDownloadLabel]: COLOR_CUM_DOWNLOAD,
+          [cumUploadLabel]: COLOR_UP,
+          [cumDownloadLabel]: COLOR_DOWN,
         },
       },
       locale: chartLocale,
       tooltip: {
-        valueFormatter: (value: unknown, label: string) => {
-          if (value instanceof Date) return formatChartTime(language, value);
-          if (typeof value === "number" && Number.isFinite(value)) {
-            if (
-              label === cumUploadLabel ||
-              label === cumDownloadLabel ||
-              label === t("metrics.traffic")
-            ) {
-              return formatBytes(value);
-            }
-            return formatRate(value);
-          }
-          if (typeof value === "string") return formatChartTime(language, value);
-          return String(value ?? "");
-        },
+        valueFormatter: bytesFormatter,
       },
     }),
     [
@@ -350,10 +294,9 @@ export function TrafficChart({ uuid }: TrafficChartProps) {
       language,
       chartLocale,
       t,
-      uploadRateLabel,
-      downloadRateLabel,
       cumUploadLabel,
       cumDownloadLabel,
+      bytesFormatter,
     ],
   );
 
@@ -369,42 +312,30 @@ export function TrafficChart({ uuid }: TrafficChartProps) {
     range: rangeLabels[range],
   });
 
-  const renderToolbar = () => (
-    <div className="traffic-chart-panel__toolbar">
-      <div className="traffic-chart-panel__tabs">
-        <Tabs
-          selectedIndex={rangeIndex}
-          onChange={({ selectedIndex: index }) => {
-            setRange(availableRanges[index]?.key ?? "1h");
-          }}
-        >
-          <TabList
-            aria-label={t("detail.trafficChart")}
-            contained
-            className="chart-range-tabs"
-          >
-            {availableRanges.map((r) => (
-              <Tab key={r.key}>{rangeLabels[r.key]}</Tab>
-            ))}
-          </TabList>
-        </Tabs>
-      </div>
-      {hasData ? (
-        <div className="traffic-chart-panel__summary numeric">
-          <span className="traffic-chart-panel__total is-up">
-            ↑ {formatBytes(model.totalUp)}
-          </span>
-          <span className="traffic-chart-panel__total is-down">
-            ↓ {formatBytes(model.totalDown)}
-          </span>
-        </div>
-      ) : null}
-    </div>
+  const renderRangeTabs = () => (
+    <Tabs
+      selectedIndex={rangeIndex}
+      onChange={({ selectedIndex: index }) => {
+        setRange(availableRanges[index]?.key ?? "1h");
+      }}
+    >
+      <TabList
+        aria-label={t("detail.trafficChart")}
+        contained
+        className="chart-range-tabs"
+      >
+        {availableRanges.map((r) => (
+          <Tab key={r.key}>{rangeLabels[r.key]}</Tab>
+        ))}
+      </TabList>
+    </Tabs>
   );
 
   return (
     <div id="traffic-chart" className="traffic-chart-panel">
-      {renderToolbar()}
+      <div className="traffic-chart-panel__toolbar">
+        <div className="traffic-chart-panel__tabs">{renderRangeTabs()}</div>
+      </div>
 
       {loading ? (
         <LatencyPlaceholder variant="chart" />
@@ -439,7 +370,7 @@ export function TrafficChart({ uuid }: TrafficChartProps) {
             </span>
           </div>
           <div className="traffic-chart-visual">
-            <ComboChart data={chartData} options={options} />
+            <LineChart data={chartData} options={options} />
           </div>
         </Tile>
       )}
@@ -453,7 +384,16 @@ export function TrafficChart({ uuid }: TrafficChartProps) {
           onRequestClose={() => setDialogOpen(false)}
           className="traffic-chart-dialog"
         >
-          <div className="traffic-chart-dialog__controls">{renderToolbar()}</div>
+          <div className="traffic-chart-dialog__controls">
+            <div className="traffic-chart-panel__toolbar">
+              <div className="traffic-chart-panel__tabs">{renderRangeTabs()}</div>
+              {hasData ? (
+                <span className="traffic-chart-main__meta numeric">
+                  ↑ {formatBytes(model.totalUp)} / ↓ {formatBytes(model.totalDown)}
+                </span>
+              ) : null}
+            </div>
+          </div>
           <div className="traffic-chart-dialog__chart">
             {loading ? (
               <LatencyPlaceholder variant="chart" />
@@ -463,7 +403,7 @@ export function TrafficChart({ uuid }: TrafficChartProps) {
               </div>
             ) : (
               <div className="traffic-chart-visual">
-                <ComboChart
+                <LineChart
                   data={chartData}
                   options={{ ...options, height: "460px" }}
                 />
