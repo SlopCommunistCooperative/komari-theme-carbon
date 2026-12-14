@@ -72,6 +72,10 @@ const PingChart = lazy(async () => {
   const m = await import("~/components/PingChart");
   return { default: m.PingChart };
 });
+const TrafficChart = lazy(async () => {
+  const m = await import("~/components/TrafficChart");
+  return { default: m.TrafficChart };
+});
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -839,6 +843,7 @@ export default function NodeDetail() {
               uuid={node.uuid}
               realtimeReady={realtimeReady}
             />
+            <TrafficChart uuid={node.uuid} />
           </Suspense>
         ) : (
           <div

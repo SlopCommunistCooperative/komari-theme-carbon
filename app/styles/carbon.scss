@@ -2996,6 +2996,119 @@ html:not([data-carbon-theme="g100"]) .ping-task-card.is-active:hover {
   }
 }
 
+/* ── Recent traffic chart (dual-axis rate + cumulative, Carbon) ── */
+
+.traffic-chart-panel {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-04;
+  scroll-margin-top: calc(var(--header-h) + #{$spacing-05});
+}
+
+.traffic-chart-panel__toolbar {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-03;
+  min-width: 0;
+  width: 100%;
+}
+
+.traffic-chart-panel__tabs {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.traffic-chart-panel__summary {
+  display: flex;
+  align-items: center;
+  gap: $spacing-04;
+  flex: 0 0 auto;
+  white-space: nowrap;
+  @include type-style("body-compact-01");
+  color: $text-secondary;
+}
+
+.traffic-chart-main.cds--tile {
+  padding: $spacing-05;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-04;
+  border: 1px solid transparent;
+  transition:
+    border-color 0.12s ease,
+    background 0.12s ease;
+
+  &.is-interactive {
+    cursor: pointer;
+
+    &:hover {
+      border-color: $border-subtle-01;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $focus;
+      outline-offset: -2px;
+    }
+  }
+}
+
+.traffic-chart-main__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: $spacing-03;
+  min-width: 0;
+}
+
+.traffic-chart-main__title {
+  @include type-style("heading-compact-01");
+  color: $text-primary;
+}
+
+.traffic-chart-main__meta {
+  @include type-style("label-01");
+  color: $text-secondary;
+  white-space: nowrap;
+}
+
+.traffic-chart-visual {
+  min-width: 0;
+
+  .cds--cc--area path.area {
+    fill-opacity: 0.12;
+  }
+
+  svg.cds--cc--lines:last-of-type path.line {
+    stroke-dasharray: 5 4;
+  }
+}
+
+.traffic-chart-dialog {
+  .cds--modal-content {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-05;
+  }
+}
+
+.traffic-chart-dialog__controls .traffic-chart-panel__toolbar {
+  margin-bottom: $spacing-05;
+}
+
+.traffic-chart-dialog__chart {
+  min-height: 28rem;
+  min-width: 0;
+
+  .cds--cc--chart-wrapper,
+  .layout-child {
+    width: 100% !important;
+  }
+}
+
 @media (max-width: 66rem) {
   .detail-finance-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3179,8 +3292,18 @@ html:not([data-carbon-theme="g100"]) .ping-task-card.is-active:hover {
     justify-content: flex-end;
   }
 
-  .ping-chart-main.cds--tile {
+  .ping-chart-main.cds--tile,
+  .traffic-chart-main.cds--tile {
     padding: $spacing-04;
+  }
+
+  .traffic-chart-panel__toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .traffic-chart-panel__summary {
+    justify-content: flex-end;
   }
 
   /* node map smaller */
