@@ -38,7 +38,7 @@ import { NodeTable } from "~/components/NodeTable";
 import { StatPopover } from "~/components/StatPopover";
 import { dataSource } from "~/api/datasource";
 import { parseTags } from "~/lib/format";
-import { isNodeInGroup, parseNodeGroups } from "~/lib/groups";
+import { parseNodeGroups } from "~/lib/groups";
 import { computeHomeStats } from "~/lib/home-stats";
 import { buildNodePingHistorySummaries } from "~/lib/ping-display";
 import { queryKeys } from "~/lib/query-client";
@@ -72,7 +72,6 @@ const ICONS: Record<
 const HOME_UI_KEY = "komari-carbon-home-ui";
 
 interface HomeUiState {
-  group: string;
   tag?: string;
   search: string;
   searchOpen: boolean;
@@ -164,7 +163,6 @@ export default function Home() {
     return canRestore ? readJson<HomeUiState>(HOME_UI_KEY) : null;
   }, [canRestore]);
 
-  const [group, setGroup] = useState(saved?.group ?? "all");
   const [tag, setTag] = useState(saved?.tag ?? "all");
   const [searchOpen, setSearchOpen] = useState(saved?.searchOpen ?? false);
   const [search, setSearch] = useState(saved?.search ?? "");
@@ -223,21 +221,6 @@ export default function Home() {
     };
   }, []);
 
-  const groupTabs = useMemo(() => {
-    const names = [
-      ...new Set(nodes.flatMap((node) => parseNodeGroups(node.group))),
-    ].sort();
-    return [
-      { id: "all", label: t("app.allGroups") },
-      ...names.map((name) => ({ id: name, label: name })),
-    ];
-  }, [nodes, t]);
-
-  const selectedIndex = Math.max(
-    0,
-    groupTabs.findIndex((tab) => tab.id === group),
-  );
-
   const tagTabs = useMemo(() => {
     const names = [
       ...new Set(nodes.flatMap((node) => parseTags(node.tags))),
@@ -256,11 +239,9 @@ export default function Home() {
   const groupNodes = useMemo(
     () =>
       nodes.filter(
-        (node) =>
-          isNodeInGroup(node.group, group) &&
-          (tag === "all" || parseTags(node.tags).includes(tag)),
+        (node) => tag === "all" || parseTags(node.tags).includes(tag),
       ),
-    [nodes, group, tag],
+    [nodes, tag],
   );
 
   const filtered = useMemo(() => {
@@ -280,7 +261,7 @@ export default function Home() {
     });
   }, [deferredSearch, groupNodes]);
 
-  const hasFilters = group !== "all" || tag !== "all" || search.trim().length > 0;
+  const hasFilters = tag !== "all" || search.trim().length > 0;
 
   const onlineSet = useMemo(() => new Set(onlineIds), [onlineIds]);
 
@@ -288,12 +269,6 @@ export default function Home() {
     const stats = computeHomeStats(groupNodes, realtime, onlineIds, realtimeReady);
     return showPrice ? stats : stats.filter((stat) => stat.id !== "remaining");
   }, [groupNodes, realtime, onlineIds, realtimeReady, showPrice]);
-
-  useEffect(() => {
-    if (group !== "all" && !groupTabs.some((tab) => tab.id === group)) {
-      setGroup("all");
-    }
-  }, [group, groupTabs]);
 
   useEffect(() => {
     if (tag !== "all" && !tagTabs.some((tab) => tab.id === tag)) {
@@ -310,8 +285,8 @@ export default function Home() {
   // Persist filters (no scroll — kept separate so filter changes never clobber
   // the saved back-nav scroll position).
   useEffect(() => {
-    writeJson(HOME_UI_KEY, { group, tag, search, searchOpen });
-  }, [group, tag, search, searchOpen]);
+    writeJson(HOME_UI_KEY, { tag, search, searchOpen });
+  }, [tag, search, searchOpen]);
 
   const closeSearch = () => {
     setSearchOpen(false);
@@ -319,7 +294,6 @@ export default function Home() {
   };
 
   const clearFilters = () => {
-    setGroup("all");
     setTag("all");
     closeSearch();
   };
@@ -382,21 +356,20 @@ export default function Home() {
         </div>
       </header>
 
-      <div className="home-toolbar-stack">
-        <div className="home-toolbar row-between">
+      <div className="home-toolbar row-between">
         <div className="home-toolbar__groups">
           <Tabs
-            selectedIndex={selectedIndex}
+            selectedIndex={selectedTagIndex}
             onChange={({ selectedIndex: index }) => {
-              setGroup(groupTabs[index]?.id ?? "all");
+              setTag(tagTabs[index]?.id ?? "all");
             }}
           >
             <TabList
-              aria-label={t("detail.group")}
+              aria-label={t("detail.tags")}
               contained
               className="home-group-tabs"
             >
-              {groupTabs.map((tab) => (
+              {tagTabs.map((tab) => (
                 <Tab key={tab.id}>{tab.label}</Tab>
               ))}
             </TabList>
@@ -460,28 +433,6 @@ export default function Home() {
             </div>
           )}
         </div>
-        </div>
-
-        {tagTabs.length > 1 && (
-          <div className="home-toolbar__tags">
-            <Tabs
-              selectedIndex={selectedTagIndex}
-              onChange={({ selectedIndex: index }) => {
-                setTag(tagTabs[index]?.id ?? "all");
-              }}
-            >
-              <TabList
-                aria-label={t("detail.tags")}
-                contained
-                className="home-group-tabs"
-              >
-                {tagTabs.map((tab) => (
-                  <Tab key={tab.id}>{tab.label}</Tab>
-                ))}
-              </TabList>
-            </Tabs>
-          </div>
-        )}
       </div>
 
       {loading && nodes.length === 0 ? (

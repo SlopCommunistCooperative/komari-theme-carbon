@@ -1122,22 +1122,9 @@ body {
 }
 
 /* toolbar under stats: groups left / view and search right */
-.home-toolbar-stack {
-  display: flex;
-  flex-direction: column;
-  gap: $spacing-03;
-  width: 100%;
-}
-
 .home-toolbar {
   gap: $spacing-05;
   width: 100%;
-}
-
-.home-toolbar__tags {
-  min-width: 0;
-  max-width: 100%;
-  width: fit-content;
 }
 
 .home-toolbar__groups {
