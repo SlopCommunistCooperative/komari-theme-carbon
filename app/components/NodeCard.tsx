@@ -333,20 +333,29 @@ function SectionPing({
               {t("detail.morePingPointsCount", { count: ping.extraCount })}
             </button>
           ) : null}
-          <div className="card-ping-points__summary">
-            <PingStrip
-              label={t("metrics.latency")}
-              value={formatLatencyMs(summary.avgLatencyMs)}
-              metric="latency"
-              bars={summary.bars}
-            />
-            <PingStrip
-              label={t("metrics.loss")}
-              value={summary.avgLossPct != null ? `${summary.avgLossPct.toFixed(1)}%` : "—"}
-              metric="loss"
-              bars={summary.bars}
-            />
-          </div>
+          {ping.visible.length + ping.extraCount > 1 ? (
+            <div className="card-ping-point">
+              <div className="card-ping-point__head">
+                <span className="card-ping-point__name-text">
+                  {t("detail.avg")}
+                </span>
+              </div>
+              <div className="card-ping-points__summary">
+                <PingStrip
+                  label={t("metrics.latency")}
+                  value={formatLatencyMs(summary.avgLatencyMs)}
+                  metric="latency"
+                  bars={summary.bars}
+                />
+                <PingStrip
+                  label={t("metrics.loss")}
+                  value={summary.avgLossPct != null ? `${summary.avgLossPct.toFixed(1)}%` : "—"}
+                  metric="loss"
+                  bars={summary.bars}
+                />
+              </div>
+            </div>
+          ) : null}
         </div>
       ) : (
         <span className="card-row__value">{t("detail.notApplicable")}</span>
